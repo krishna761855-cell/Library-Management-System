@@ -3,7 +3,8 @@
         "id": "101",
         "name": "Python Programming",
         "author": "Jhon",
-        "status": "Available"
+        "status": "Available",
+        "student": ""
     },
     {
         "id": "102",
@@ -15,7 +16,19 @@
         "id": "103",
         "name": "Python Basics",
         "author": "Kashish",
-        "status": "Issued",
-        "student": "Chirag"
+        "status": "Available",
+        "student": ""
+    },
+    {
+        "id": "104",
+        "name": "Data Scince",
+        "author": "Chotu",
+        "status": "Available"
+    },
+    {
+        "id": "105",
+        "name": "English",
+        "author": "Gatik",
+        "status": "Available"
     }
 ]

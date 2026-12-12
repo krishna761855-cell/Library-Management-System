@@ -99,6 +99,7 @@ def return_book(book_id):
     for b in books:
         if b["id"] == book_id:
             b["status"] = "Available"
+            b["student"] = ""
     save_books(books)
     return redirect(url_for("home"))
 
