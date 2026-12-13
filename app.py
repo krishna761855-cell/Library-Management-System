@@ -1,10 +1,10 @@
 
-from flask import Flask, render_template, render_template_string, request, redirect, url_for
+from flask import Flask, render_template, render_template_string, request, redirect, url_for, session
 import json
 import os
 
 app = Flask(__name__)
-
+app.secret_key = os.environ.get("SECRET_KEY", "temporary-development-key-change-before-deploy")
 FILE = "books.json"
 
 def load_books():
@@ -19,7 +19,12 @@ def save_books(books):
 
 HTML = """
 <h1>Library Management System</h1>
-
+{% if session.get('admin') %}
+<p>Welcome, Admin! <a href="/admin/logout">Logout</a></p>
+{% else %}
+<p><a href="/admin/login">Admin Login</a></p>
+{% endif %}
+{% if session.get('admin') %}
 <h2>Add New Book</h2>
 <form action="/add" method="post">
     Book ID: <input name="id" required>
@@ -27,7 +32,7 @@ HTML = """
     Author: <input name="author" required>
     <button>Add Book</button>
 </form>
-
+{% endif %}
 <h2>Available Books</h2>
 <table border="1" cellpadding="10">
 <tr>
@@ -61,8 +66,12 @@ HTML = """
 def home():
     return render_template_string(HTML, books=load_books())
 
+
 @app.route("/add", methods=["POST"])
 def add():
+    if not session.get("admin"):
+        return redirect(url_for("login"))
+
     books = load_books()
     books.append({
         "id": request.form["id"],
@@ -72,6 +81,7 @@ def add():
     })
     save_books(books)
     return redirect(url_for("home"))
+
 
 
 @app.route("/issue/<book_id>", methods=["GET", "POST"])
@@ -101,6 +111,39 @@ def return_book(book_id):
             b["status"] = "Available"
             b["student"] = ""
     save_books(books)
+    return redirect(url_for("home"))
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        if (username == os.environ.get("ADMIN_USERNAME", "admin")
+                and password == os.environ.get("ADMIN_PASSWORD", "LibraryAdmin123!")):
+            session.clear()
+            session["admin"] = True
+            return redirect(url_for("home"))
+
+        return render_template_string("""
+        <h2>Admin Login</h2>
+        <p>Incorrect username or password!</p>
+        <a href="/admin/login">Try Again</a>
+        """)
+
+    return render_template_string("""
+    <h2>Admin Login</h2>
+    <form method="POST">
+        Username: <input name="username" required><br><br>
+        Password: <input type="password" name="password" required><br><br>
+        <button type="submit">Login</button>
+    </form>
+    """)
+
+
+@app.route("/admin/logout")
+def logout():
+    session.clear()
     return redirect(url_for("home"))
 
 if __name__ == "__main__":
