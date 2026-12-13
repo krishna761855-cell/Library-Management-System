@@ -116,12 +116,15 @@ def return_book(book_id):
 @app.route("/admin/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
+        
+username = request.form.get("username", "").strip()
+password = request.form.get("password", "").strip()
 
-        if (username == os.environ.get("ADMIN_USERNAME", "admin")
-                and password == os.environ.get("ADMIN_PASSWORD", "LibraryAdmin123!")):
-            session.clear()
+admin_username = os.getenv("ADMIN_USERNAME", "admin").strip()
+admin_password = os.getenv("ADMIN_PASSWORD", "LibraryAdmin123!").strip()
+
+if username == admin_username and password == admin_password:
+
             session["admin"] = True
             return redirect(url_for("home"))
 
