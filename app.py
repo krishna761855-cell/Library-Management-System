@@ -113,18 +113,17 @@ def return_book(book_id):
     save_books(books)
     return redirect(url_for("home"))
 
+
 @app.route("/admin/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        
-username = request.form.get("username", "").strip()
-password = request.form.get("password", "").strip()
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
 
-admin_username = os.getenv("ADMIN_USERNAME", "admin").strip()
-admin_password = os.getenv("ADMIN_PASSWORD", "LibraryAdmin123!").strip()
+        admin_username = os.getenv("ADMIN_USERNAME", "admin").strip()
+        admin_password = os.getenv("ADMIN_PASSWORD", "LibraryAdmin123!").strip()
 
-if username == admin_username and password == admin_password:
-
+        if username == admin_username and password == admin_password:
             session["admin"] = True
             return redirect(url_for("home"))
 
@@ -133,6 +132,9 @@ if username == admin_username and password == admin_password:
         <p>Incorrect username or password!</p>
         <a href="/admin/login">Try Again</a>
         """)
+
+    # Keep your existing GET login form here.
+
 
     return render_template_string("""
     <h2>Admin Login</h2>
